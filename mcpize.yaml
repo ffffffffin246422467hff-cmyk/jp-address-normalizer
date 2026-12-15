@@ -1,0 +1,51 @@
+# jp-address-normalizer — MCPize config
+# Docs: https://mcpize.com/docs/monetization
+#      https://mcpize.com/developers/build-mcp-server
+#
+# PRICING DECISION (one model only, no confusing mix):
+#   Pay-per-call via x402, $0.05 per call, USDC on Base.
+#   Why not a $5/month subscription: an agent calling a single address
+#   lookup will not sign up for a monthly plan. x402 is the agent-native
+#   model — no signup, no API key, pay and go. Subscriptions can be added
+#   later from the dashboard if steady human traffic appears.
+#
+# FREE TIER — honest note:
+#   MCPize's x402 `pricing:` block has NO free-allowance field (per the
+#   monetization docs: only protocol / network / recipient / asset /
+#   tools[].price). So "first 100 calls free per month" CANNOT be
+#   expressed in this file. It is honoured in the test phase instead:
+#   network is base-sepolia (testnet), where test USDC is free from
+#   faucets, so the whole 7-day test costs $0. If a real free tier is
+#   wanted later, add a Free subscription plan in the dashboard — do not
+#   try to encode it here.
+#
+# BEFORE GOING LIVE you MUST:
+#   1. Create a Base wallet you control (Coinbase Wallet, Rabby, or
+#      MetaMask with Base added) and replace YOUR_BASE_WALLET_ADDRESS
+#      below with your EIP-55 checksummed address.
+#   2. Change network from base-sepolia to base.
+#   Until then this file is test-only and no real money can move.
+#
+# Revenue share: 80% to creator, 20% to MCPize (servers monetized on or
+# after 2026-06-10; per MCPize docs/Terms). x402 USDC settles directly
+# to your wallet on-chain; MCPize never holds it.
+
+version: 1
+name: jp-address-normalizer
+description: Normalize Japanese addresses — full-width to half-width, space removal, postcode and prefecture extraction. One tool, no external APIs.
+runtime: python
+entry: server.py
+build:
+  install: pip install -r requirements.txt
+startCommand:
+  type: http
+  command: python server.py
+pricing:
+  protocol: x402
+  network: base-sepolia  # use base for production
+  recipient: "0x732f665d5014dd66cbe7699fa1b0649158fa8a88"
+  asset: usdc
+  tools:
+    - name: normalize_japanese_address
+      price: "0.05"
+      description: Normalize a Japanese address and extract postcode and prefecture

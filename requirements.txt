@@ -1,0 +1,4 @@
+# MCPize recommended Python MCP framework (requires Python 3.10+).
+# Local fallback: server.py works without this via its stdlib-only
+# JSON-RPC implementation, so tests pass with zero dependencies.
+fastmcp>=2.0
